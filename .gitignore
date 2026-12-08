@@ -1,0 +1,105 @@
+# ==============================
+# Environment variables & secrets
+# ==============================
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+
+.Python
+.venv/
+venv/
+ENV/
+env/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+
+*.egg-info/
+dist/
+build/
+.eggs/
+pip-wheel-metadata/
+
+# Django
+staticfiles/
+media/
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# ==============================
+# .NET / C#
+# ==============================
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+.vs/
+*.user
+*.suo
+*.cache
+*.pdb
+*.dll
+*.exe
+
+# Test results
+TestResults/
+coverage/
+coverage.*
+
+# ==============================
+# IDEs & editors
+# ==============================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Visual Studio
+*.sln.docstates
+
+# ==============================
+# Docker & databases
+# ==============================
+*.log
+*.pid
+
+# Database backups and local database files
+*.bak
+*.mdf
+*.ldf
+*.sqlite
+*.sqlite3
+
+# ==============================
+# OS generated files
+# ==============================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.temp
+*.orig
+*.rej
