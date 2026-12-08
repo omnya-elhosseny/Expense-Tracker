@@ -1,7 +1,6 @@
 # 💰 ExpenseTracker — Backend Framework Comparison
 
-A personal finance management REST API implemented using four different backend approaches:
-
+A personal finance management REST API implemented using 4 different backend approaches:
 1. ASP.NET Core Web API (Controllers)
 2. ASP.NET Core Minimal API
 3. Django REST Framework (DRF)
@@ -10,9 +9,7 @@ A personal finance management REST API implemented using four different backend 
 The goal is to build the same application four times while keeping the business requirements and API contracts consistent, then compare how each framework handles backend development.
 
 ## 🎯 Project Goals
-
 This project is designed to explore and compare:
-
 - Controller-based APIs vs endpoint-based APIs.
 - ASP.NET Core Web API vs Minimal API.
 - Django REST Framework vs FastAPI.
@@ -25,7 +22,6 @@ This project is designed to explore and compare:
 - Developer experience and code organization.
 
 ## 🛠️ Technology Stacks
-
 | Implementation | Framework | ORM | Validation | Database |
 |---|---|---|---|---|
 | ASP.NET Core API | ASP.NET Core Web API | Entity Framework Core | Data Annotations / FluentValidation | PostgreSQL |
@@ -33,12 +29,10 @@ This project is designed to explore and compare:
 | DRF | Django REST Framework | Django ORM | DRF Serializers | PostgreSQL |
 | FastAPI | FastAPI | SQLAlchemy 2.0 | Pydantic | PostgreSQL |
 
-All four implementations initially use PostgreSQL to keep the database technology consistent during framework comparisons.
-
+All 4 implementations initially use PostgreSQL to keep the database technology consistent during framework comparisons.
 SQL Server can be introduced later as an additional database comparison.
 
 ## 📁 Repository Structure
-
 ```text
 ExpenseTracker/
 │
@@ -100,15 +94,11 @@ ExpenseTracker/
 ```
 
 ## 📊 Application Overview
-
 ExpenseTracker is a personal finance management application that allows users to manage income, expenses, categories, and financial summaries.
-
-The four implementations must provide the same core functionality.
+The 4 implementations must provide the same core functionality.
 
 ### Main Entities
-
 #### Categories
-
 | Column | Type | Description |
 |---|---|---|
 | Id | INT | Primary Key |
@@ -117,7 +107,6 @@ The four implementations must provide the same core functionality.
 | CreatedAt | TIMESTAMP | Creation Date |
 
 #### Transactions
-
 | Column | Type | Description |
 |---|---|---|
 | Id | BIGINT | Primary Key |
@@ -129,7 +118,6 @@ The four implementations must provide the same core functionality.
 | CreatedAt | TIMESTAMP | Creation Date |
 
 ### Relationships
-
 - One Category can have many Transactions.
 - Each Transaction belongs to exactly one Category.
 - A Category cannot be deleted while it has associated Transactions.
@@ -138,9 +126,7 @@ The four implementations must provide the same core functionality.
 - A Category's type cannot be changed while it has associated Transactions.
 
 ## 📏 Business Rules
-
-All four implementations must follow the same rules:
-
+All 4 implementations must follow the same rules:
 1. Every transaction must have a title.
 2. Amount must be greater than zero.
 3. A transaction must belong to an existing category.
@@ -151,21 +137,16 @@ All four implementations must follow the same rules:
 8. Financial calculations must use decimal values, not floating-point values.
 
 ### Financial Summary
-
 The application calculates:
-
 - Total Income
 - Total Expenses
 - Balance
-
 ```text
 Balance = Total Income - Total Expenses
 ```
 
 ## 🔌 API Contract
-
 All implementations should expose equivalent REST endpoints.
-
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/categories` | Get all categories |
@@ -181,35 +162,28 @@ All implementations should expose equivalent REST endpoints.
 | GET | `/api/transactions/summary` | Get financial summary |
 
 Additional features:
-
 - Filter transactions by category.
 - Filter transactions by date range.
 - Pagination.
 - Sorting.
-
 The exact request and response formats will be documented in `docs/api-contract.md`.
 
 ## 🐳 Database Setup
-
 A shared PostgreSQL database is used for the initial framework comparison.
 
 ### Requirements
-
 - Docker Desktop
 - Git
 - .NET SDK
 - Python
 
 ### Start PostgreSQL
-
 Navigate to the infrastructure directory:
-
 ```bash
 cd infra
 ```
 
 Create a `.env` file based on `.env.example`:
-
 ```env
 POSTGRES_DB=expense_tracker_db
 POSTGRES_USER=expense_user
@@ -217,13 +191,11 @@ POSTGRES_PASSWORD=your_strong_password
 ```
 
 Start the database:
-
 ```bash
 docker compose up -d
 ```
 
 PostgreSQL connection details:
-
 ```text
 Host: localhost
 Port: 5432
@@ -233,7 +205,6 @@ Password: Your configured password
 ```
 
 Check the running container:
-
 ```bash
 docker ps
 ```
@@ -241,11 +212,8 @@ docker ps
 Each implementation will use its own database schema or isolated database configuration to prevent conflicts during development and testing.
 
 ## 🧪 Testing Strategy
-
-The four implementations should be tested against equivalent scenarios.
-
+The 4 implementations should be tested against equivalent scenarios.
 Examples:
-
 - Create a valid category.
 - Reject a category with an invalid type.
 - Create a transaction with a valid category.
@@ -254,13 +222,10 @@ Examples:
 - Prevent deleting a category that has transactions.
 - Filter transactions by date range.
 - Calculate income, expenses, and balance correctly.
-
 The same test cases should be applied to all four implementations.
 
 ## 📚 Framework Comparison
-
 The comparison will focus on:
-
 | Area | What to Compare |
 |---|---|
 | Project Structure | How each framework organizes applications |
@@ -277,7 +242,6 @@ The comparison will focus on:
 | Developer Experience | Simplicity, maintainability, and productivity |
 
 ## 🗺️ Development Roadmap
-
 - [ ] Define shared business requirements.
 - [ ] Design the database schema.
 - [ ] Define the API contract.
@@ -293,7 +257,6 @@ The comparison will focus on:
 - [ ] Optionally compare SQL Server and PostgreSQL.
 
 ## 🎓 Learning Outcome
-
 By completing this project, I aim to gain practical experience with four different API development approaches and understand their architectural differences, strengths, trade-offs, and development workflows.
 
 **Project Type:** Backend / REST API / Framework Comparison
