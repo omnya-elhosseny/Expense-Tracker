@@ -565,3 +565,6 @@ A feature is considered complete only when:
 **Purpose:** Practical comparison of ASP.NET Core Web API, Minimal API, Django REST Framework, and FastAPI.
 
 **Status:** In Development
+
+[Post-MVP] Evaluate transaction indexing using EXPLAIN ANALYZE and realistic data volume.
+
