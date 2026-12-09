@@ -56,6 +56,7 @@ db.sqlite3-journal
 *.pdb
 *.dll
 *.exe
+**/appsettings.Development.json
 
 # Test results
 TestResults/
