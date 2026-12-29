@@ -1,6 +1,8 @@
 
 using ExpenseTracker.Api.Data;
+using ExpenseTracker.Api.Entities;
 using Microsoft.EntityFrameworkCore;
+using Npgsql.NameTranslation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +14,10 @@ var connectionString = builder.Configuration
 
 // Register PostgreSQL database context.
 builder.Services.AddDbContext<ExpenseDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+        npgsqlOptions.MapEnum<CategoryType>(
+            "category_type",
+            nameTranslator: new NpgsqlNullNameTranslator())));
 
 // Register application services.
 builder.Services.AddControllers();
