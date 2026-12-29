@@ -1,8 +1,11 @@
 
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Entities;
+using ExpenseTracker.Api.Errors;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using Npgsql.NameTranslation;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,8 +24,33 @@ builder.Services.AddDbContext<ExpenseDbContext>(options =>
 
 // Register application services.
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(entry => entry.Value?.Errors.Count > 0)
+            .ToDictionary(
+                entry => string.IsNullOrWhiteSpace(entry.Key)
+                    ? "request"
+                    : JsonNamingPolicy.CamelCase.ConvertName(entry.Key),
+                entry => entry.Value!.Errors
+                    .Select(error => string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? "The supplied value is invalid."
+                        : error.ErrorMessage)
+                    .ToArray());
+
+        return new BadRequestObjectResult(new ApiErrorResponse(
+            StatusCodes.Status400BadRequest,
+            "VALIDATION_ERROR",
+            "One or more validation errors occurred.",
+            errors));
+    };
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 var app = builder.Build();
 
@@ -44,6 +72,33 @@ using (var scope = app.Services.CreateScope())
 }
 
 // Configure HTTP request pipeline.
+app.UseExceptionHandler();
+app.UseStatusCodePages(async statusCodeContext =>
+{
+    var response = statusCodeContext.HttpContext.Response;
+    var (code, message) = response.StatusCode switch
+    {
+        StatusCodes.Status400BadRequest =>
+            ("VALIDATION_ERROR", "One or more validation errors occurred."),
+        StatusCodes.Status404NotFound =>
+            ("RESOURCE_NOT_FOUND", "The requested resource was not found."),
+        StatusCodes.Status409Conflict =>
+            ("RESOURCE_CONFLICT", "The request conflicts with existing data."),
+        StatusCodes.Status500InternalServerError =>
+            ("INTERNAL_SERVER_ERROR", "An unexpected error occurred."),
+        _ => (null, null)
+    };
+
+    if (code is not null && message is not null)
+    {
+        await response.WriteAsJsonAsync(new ApiErrorResponse(
+            response.StatusCode,
+            code,
+            message,
+            new Dictionary<string, string[]>()));
+    }
+});
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
