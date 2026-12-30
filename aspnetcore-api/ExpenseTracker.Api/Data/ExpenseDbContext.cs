@@ -14,6 +14,8 @@ public class ExpenseDbContext : DbContext
 
     public DbSet<Transaction> Transactions => Set<Transaction>();
 
+    public DbSet<SeedHistory> SeedHistory => Set<SeedHistory>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -94,6 +96,19 @@ public class ExpenseDbContext : DbContext
                 .HasForeignKey(transaction => transaction.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict)
                 .HasConstraintName("fk_transactions_category");
+        });
+
+        modelBuilder.Entity<SeedHistory>(entity =>
+        {
+            entity.ToTable("seed_history");
+
+            entity.HasKey(seed => seed.SeedKey)
+                .HasName("pk_seed_history");
+
+            entity.Property(seed => seed.SeedKey)
+                .HasColumnName("seed_key")
+                .HasMaxLength(100)
+                .IsRequired();
         });
     }
 }

@@ -24,6 +24,19 @@ namespace ExpenseTracker.Api.Migrations
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "category_type", new[] { "Expense", "Income" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ExpenseTracker.Api.Data.SeedHistory", b =>
+                {
+                    b.Property<string>("SeedKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("seed_key");
+
+                    b.HasKey("SeedKey")
+                        .HasName("pk_seed_history");
+
+                    b.ToTable("seed_history", (string)null);
+                });
+
             modelBuilder.Entity("ExpenseTracker.Api.Entities.Category", b =>
                 {
                     b.Property<int>("Id")

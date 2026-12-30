@@ -2,6 +2,7 @@
 using ExpenseTracker.Api.Data;
 using ExpenseTracker.Api.Entities;
 using ExpenseTracker.Api.Errors;
+using ExpenseTracker.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql.NameTranslation;
@@ -32,6 +33,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(
             new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
     });
+builder.Services.AddScoped<IInitialCategorySeeder, InitialCategorySeeder>();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
@@ -62,13 +64,14 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+await using (var scope = app.Services.CreateAsyncScope())
 {
     var dbContext = scope.ServiceProvider
         .GetRequiredService<ExpenseDbContext>();
+    var canConnect = false;
     try
     {
-        var canConnect = dbContext.Database.CanConnect();
+        canConnect = await dbContext.Database.CanConnectAsync();
         Console.WriteLine(
             $"PostgreSQL connection: {(canConnect ? "SUCCESS" : "FAILED")}");
     }
@@ -76,6 +79,13 @@ using (var scope = app.Services.CreateScope())
     {
         Console.WriteLine(
             $"PostgreSQL connection failed: {ex.Message}");
+    }
+
+    if (canConnect)
+    {
+        var categorySeeder = scope.ServiceProvider
+            .GetRequiredService<IInitialCategorySeeder>();
+        await categorySeeder.SeedAsync();
     }
 }
 
