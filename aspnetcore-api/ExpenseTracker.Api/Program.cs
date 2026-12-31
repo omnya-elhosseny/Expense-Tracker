@@ -35,6 +35,7 @@ builder.Services.AddControllers()
     });
 builder.Services.AddScoped<IInitialCategorySeeder, InitialCategorySeeder>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
