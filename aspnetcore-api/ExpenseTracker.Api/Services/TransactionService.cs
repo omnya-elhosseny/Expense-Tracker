@@ -40,13 +40,9 @@ public sealed class TransactionService(ExpenseDbContext dbContext) : ITransactio
         var search = query.Search?.Trim();
         if (!string.IsNullOrEmpty(search))
         {
-            var escapedSearch = search
-                .Replace("\\", "\\\\", StringComparison.Ordinal)
-                .Replace("%", "\\%", StringComparison.Ordinal)
-                .Replace("_", "\\_", StringComparison.Ordinal);
-            var pattern = $"%{escapedSearch}%";
+            var normalizedSearch = search.ToLower();
             transactions = transactions.Where(
-                transaction => EF.Functions.ILike(transaction.Title, pattern, "\\"));
+                transaction => transaction.Title.ToLower().Contains(normalizedSearch));
         }
 
         var totalCount = await transactions.CountAsync(cancellationToken);
