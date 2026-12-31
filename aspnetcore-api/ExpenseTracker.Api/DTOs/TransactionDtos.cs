@@ -83,6 +83,54 @@ public sealed class TransactionUpdateRequest : IValidatableObject
     }
 }
 
+public sealed class TransactionQueryParameters : IValidatableObject
+{
+    [Range(1, int.MaxValue)]
+    public int? CategoryId { get; set; }
+
+    public DateOnly? StartDate { get; set; }
+
+    public DateOnly? EndDate { get; set; }
+
+    public string? Search { get; set; }
+
+    public string SortBy { get; set; } = "transactionDate";
+
+    public string SortDirection { get; set; } = "DESC";
+
+    [Range(1, int.MaxValue)]
+    public int Page { get; set; } = 1;
+
+    [Range(1, 100)]
+    public int PageSize { get; set; } = 10;
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (StartDate.HasValue && EndDate.HasValue && StartDate > EndDate)
+        {
+            yield return new ValidationResult(
+                "Start date must not be later than end date.",
+                new[] { nameof(StartDate), nameof(EndDate) });
+        }
+
+        if (!string.Equals(SortBy, "transactionDate", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(SortBy, "amount", StringComparison.OrdinalIgnoreCase))
+        {
+            yield return new ValidationResult(
+                "SortBy must be either 'transactionDate' or 'amount'.",
+                new[] { nameof(SortBy) });
+        }
+
+        if (!string.Equals(SortDirection, "ASC", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(SortDirection, "DESC", StringComparison.OrdinalIgnoreCase))
+        {
+            yield return new ValidationResult(
+                "SortDirection must be either 'ASC' or 'DESC'.",
+                new[] { nameof(SortDirection) });
+        }
+    }
+}
+
 public sealed record TransactionResponse(
     int Id,
     int CategoryId,

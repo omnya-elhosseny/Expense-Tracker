@@ -1,9 +1,14 @@
+using ExpenseTracker.Api.DTOs;
 using ExpenseTracker.Api.Entities;
 
 namespace ExpenseTracker.Api.Services;
 
 public interface ITransactionService
 {
+    Task<TransactionPageResponse> GetAllAsync(
+        TransactionQueryParameters query,
+        CancellationToken cancellationToken = default);
+
     Task<Transaction> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     Task<Transaction> CreateAsync(

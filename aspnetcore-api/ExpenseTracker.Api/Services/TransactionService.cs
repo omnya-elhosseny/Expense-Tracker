@@ -1,4 +1,5 @@
 using ExpenseTracker.Api.Data;
+using ExpenseTracker.Api.DTOs;
 using ExpenseTracker.Api.Entities;
 using ExpenseTracker.Api.Errors;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,83 @@ namespace ExpenseTracker.Api.Services;
 public sealed class TransactionService(ExpenseDbContext dbContext) : ITransactionService
 {
     private const string CategoryForeignKeyConstraint = "fk_transactions_category";
+
+    public async Task<TransactionPageResponse> GetAllAsync(
+        TransactionQueryParameters query,
+        CancellationToken cancellationToken = default)
+    {
+        IQueryable<Transaction> transactions = dbContext.Transactions
+            .AsNoTracking()
+            .Include(transaction => transaction.Category);
+
+        if (query.CategoryId.HasValue)
+        {
+            transactions = transactions.Where(
+                transaction => transaction.CategoryId == query.CategoryId.Value);
+        }
+
+        if (query.StartDate.HasValue)
+        {
+            transactions = transactions.Where(
+                transaction => transaction.TransactionDate >= query.StartDate.Value);
+        }
+
+        if (query.EndDate.HasValue)
+        {
+            transactions = transactions.Where(
+                transaction => transaction.TransactionDate <= query.EndDate.Value);
+        }
+
+        var search = query.Search?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            var escapedSearch = search
+                .Replace("\\", "\\\\", StringComparison.Ordinal)
+                .Replace("%", "\\%", StringComparison.Ordinal)
+                .Replace("_", "\\_", StringComparison.Ordinal);
+            var pattern = $"%{escapedSearch}%";
+            transactions = transactions.Where(
+                transaction => EF.Functions.ILike(transaction.Title, pattern, "\\"));
+        }
+
+        var totalCount = await transactions.CountAsync(cancellationToken);
+
+        IOrderedQueryable<Transaction> orderedTransactions;
+        var ascending = string.Equals(
+            query.SortDirection,
+            "ASC",
+            StringComparison.OrdinalIgnoreCase);
+
+        if (string.Equals(query.SortBy, "amount", StringComparison.OrdinalIgnoreCase))
+        {
+            orderedTransactions = ascending
+                ? transactions.OrderBy(transaction => transaction.Amount)
+                : transactions.OrderByDescending(transaction => transaction.Amount);
+        }
+        else
+        {
+            orderedTransactions = ascending
+                ? transactions.OrderBy(transaction => transaction.TransactionDate)
+                : transactions.OrderByDescending(transaction => transaction.TransactionDate);
+        }
+
+        orderedTransactions = orderedTransactions.ThenBy(transaction => transaction.Id);
+
+        var totalPages = (int)(((long)totalCount + query.PageSize - 1) / query.PageSize);
+        var items = query.Page > totalPages
+            ? []
+            : await orderedTransactions
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync(cancellationToken);
+
+        return new TransactionPageResponse(
+            items.Select(ToResponse).ToArray(),
+            query.Page,
+            query.PageSize,
+            totalCount,
+            totalPages);
+    }
 
     public async Task<Transaction> GetByIdAsync(
         int id,
@@ -104,5 +182,18 @@ public sealed class TransactionService(ExpenseDbContext dbContext) : ITransactio
         return exception.GetBaseException() is PostgresException postgresException
             && postgresException.SqlState == PostgresErrorCodes.ForeignKeyViolation
             && postgresException.ConstraintName == CategoryForeignKeyConstraint;
+    }
+
+    private static TransactionResponse ToResponse(Transaction transaction)
+    {
+        return new TransactionResponse(
+            transaction.Id,
+            transaction.CategoryId,
+            transaction.Category.Name,
+            transaction.Category.Type,
+            transaction.Title,
+            transaction.Description,
+            transaction.Amount,
+            transaction.TransactionDate);
     }
 }
