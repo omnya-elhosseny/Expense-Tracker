@@ -34,6 +34,7 @@ builder.Services.AddControllers()
             new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false));
     });
 builder.Services.AddScoped<IInitialCategorySeeder, InitialCategorySeeder>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
